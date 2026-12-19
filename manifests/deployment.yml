@@ -14,11 +14,19 @@ spec:
         app: secure-nginx
     spec:
       serviceAccountName: app-service-account
+      automountServiceAccountToken: false
       containers:
         - name: nginx
-          image: nginx:1.25-alpine
+          image: nginx/nginx-unprivileged:1.30.9-alpine3.24
           ports:
-            - containerPort: 80
+            - containerPort: 8080
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
           env:
             - name: APP_ENV
               valueFrom:
@@ -45,12 +53,12 @@ spec:
           readinessProbe:
             httpGet:
               path: /
-              port: 80
+              port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /
-              port: 80
+              port: 8080
             initialDelaySeconds: 15
             periodSeconds: 20
